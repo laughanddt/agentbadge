@@ -1,0 +1,12 @@
+node_modules
+.next
+.netlify/
+.hardhat-config
+artifacts
+cache
+coverage
+.env*
+!.env.example
+typechain-types
+*.tsbuildinfo
+work/

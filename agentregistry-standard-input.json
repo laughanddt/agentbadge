@@ -1,0 +1,29 @@
+{
+  "language": "Solidity",
+  "sources": {
+    "contracts/AgentRegistry.sol": {
+      "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.24;\n\ninterface IAgentId {\n    function balanceOf(address owner) external view returns (uint256);\n}\n\n/// @notice Directory entries owned by wallets holding an official Agent ID NFT.\n/// @dev Does not custody assets or claim that an agent's behavior is verified.\ncontract AgentRegistry {\n    address public constant OFFICIAL_AGENT_ID = 0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F;\n    uint256 public constant MAX_CAPABILITIES_LENGTH = 512;\n    uint256 public constant MAX_METADATA_LENGTH = 2048;\n    IAgentId public immutable agentId;\n\n    struct Profile {\n        address owner;\n        string name;\n        string description;\n        string category;\n        string capabilities;\n        string metadata;\n        uint64 updatedAt;\n    }\n\n    mapping(address => Profile) private profiles;\n    address[] private owners;\n\n    event AgentRegistered(address indexed owner, string name, uint256 indexed index);\n    event AgentUpdated(address indexed owner, string name);\n\n    error AgentIdRequired();\n    error AlreadyRegistered();\n    error NotRegistered();\n    error InvalidProfile();\n\n    constructor(address agentIdAddress) {\n        require(agentIdAddress != address(0), \"invalid Agent ID address\");\n        // Permit test fixtures on isolated local chains, but enforce the official\n        // ERC-721 address for every BNB Smart Chain mainnet deployment.\n        require(block.chainid != 56 || agentIdAddress == OFFICIAL_AGENT_ID, \"official Agent ID required\");\n        agentId = IAgentId(agentIdAddress);\n    }\n\n    function register(string calldata name, string calldata description, string calldata category, string calldata capabilities, string calldata metadata) external {\n        if (agentId.balanceOf(msg.sender) == 0) revert AgentIdRequired();\n        if (profiles[msg.sender].owner != address(0)) revert AlreadyRegistered();\n        _validate(name, description, category, capabilities, metadata);\n        profiles[msg.sender] = Profile(msg.sender, name, description, category, capabilities, metadata, uint64(block.timestamp));\n        owners.push(msg.sender);\n        emit AgentRegistered(msg.sender, name, owners.length - 1);\n    }\n\n    function updateProfile(string calldata name, string calldata description, string calldata category, string calldata capabilities, string calldata metadata) external {\n        if (agentId.balanceOf(msg.sender) == 0) revert AgentIdRequired();\n        Profile storage profile = profiles[msg.sender];\n        if (profile.owner == address(0)) revert NotRegistered();\n        _validate(name, description, category, capabilities, metadata);\n        profile.name = name;\n        profile.description = description;\n        profile.category = category;\n        profile.capabilities = capabilities;\n        profile.metadata = metadata;\n        profile.updatedAt = uint64(block.timestamp);\n        emit AgentUpdated(msg.sender, name);\n    }\n\n    function getProfile(address owner) external view returns (Profile memory) { return profiles[owner]; }\n    function profileCount() external view returns (uint256) { return owners.length; }\n    function profileOwnerAt(uint256 index) external view returns (address) { return owners[index]; }\n\n    function _validate(string calldata name, string calldata description, string calldata category, string calldata capabilities, string calldata metadata) private pure {\n        if (\n            bytes(name).length == 0 || bytes(name).length > 64 ||\n            bytes(description).length == 0 || bytes(description).length > 1000 ||\n            bytes(category).length == 0 || bytes(category).length > 48 ||\n            bytes(capabilities).length > MAX_CAPABILITIES_LENGTH ||\n            bytes(metadata).length > MAX_METADATA_LENGTH\n        ) revert InvalidProfile();\n    }\n}\n"
+    }
+  },
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "paris",
+    "outputSelection": {
+      "*": {
+        "*": [
+          "abi",
+          "evm.bytecode",
+          "evm.deployedBytecode",
+          "evm.methodIdentifiers",
+          "metadata"
+        ],
+        "": [
+          "ast"
+        ]
+      }
+    }
+  }
+}

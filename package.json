@@ -1,0 +1,38 @@
+{
+  "name": "agentbadge",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "contracts:compile": "hardhat compile",
+    "contracts:test": "hardhat test",
+    "contracts:test:fork": "hardhat test --network hardhat",
+    "contracts:check:bnb": "hardhat run scripts/check-deployer.ts --network bnb",
+    "contracts:estimate:bnb": "hardhat run scripts/estimate-deploy.ts --network bnb",
+    "contracts:deploy:bnb": "hardhat run scripts/deploy.ts --network bnb",
+    "contracts:deploy:bnb-testnet": "hardhat run scripts/deploy.ts --network bnbTestnet"
+  },
+  "dependencies": {
+    "@walletconnect/ethereum-provider": "^2.26.1",
+    "ethers": "^6.13.5",
+    "lucide-react": "^0.468.0",
+    "next": "^15.5.29",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "hardhat": "^2.22.17",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2"
+  }
+}
